@@ -18,13 +18,13 @@ test('launch, save, resume, restart and exit', async ({ page }) => {
     await expect(page.locator('#screen')).toBeVisible()
   }
   await page.goto('./')
-  await page.screenshot({ path: 'test-results/home.png' })
+  if (!process.env.CI) await page.screenshot({ path: 'test-results/home.png' })
   await launch()
   await page.keyboard.press('ArrowLeft')
   const status = page.getByRole('status')
   await expect(status).toContainText('Moves 1')
   await page.waitForTimeout(200)
-  await page.screenshot({ path: 'test-results/game.png' })
+  if (!process.env.CI) await page.screenshot({ path: 'test-results/game.png' })
   await page.reload()
   await launch()
   await expect(status).toContainText('Moves 1')
@@ -41,7 +41,7 @@ test('launch, save, resume, restart and exit', async ({ page }) => {
 test('mobile layout and a full run with a folder', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('./')
-  await page.screenshot({ path: 'test-results/mobile.png' })
+  if (!process.env.CI) await page.screenshot({ path: 'test-results/mobile.png' })
   expect(
     await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(375)
