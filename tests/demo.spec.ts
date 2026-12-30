@@ -102,3 +102,25 @@ test('filters both axes, restores the preset and changes layout without restarti
   await page.click('#exit')
   await expect(sizes).toHaveValue('1024x768')
 })
+
+test('one tap opens the toolbar without triggering its buttons', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  })
+  try {
+    await page.goto(new URL('./', test.info().project.use.baseURL).href)
+    await page.locator('#drop input').first().setInputFiles('README.md')
+    await page.tap('#play')
+    await expect(page.locator('#canvas')).toBeVisible()
+    await page.touchscreen.tap(30, 20)
+    await expect(page.locator('#exit')).toBeVisible()
+    await page.tap('#exit')
+    await expect(page.locator('header')).toBeVisible()
+  } finally {
+    await page.close()
+  }
+})

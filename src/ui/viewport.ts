@@ -14,6 +14,7 @@ export function viewport(
   } = session
   const toolbar = game.querySelector<HTMLElement>('.toolbar')!
   let timer = 0
+  let edgeTouch = false
   function hide() {
     clearTimeout(timer)
     game.classList.remove('controls-open')
@@ -43,6 +44,7 @@ export function viewport(
     (e) => {
       if (
         !root.classList.contains('playing-fit') ||
+        e.pointerType === 'touch' ||
         document.pointerLockElement
       )
         return
@@ -54,16 +56,27 @@ export function viewport(
   game.addEventListener(
     'pointerdown',
     (e) => {
+      edgeTouch = false
       if (
         !root.classList.contains('playing-fit') ||
         toolbar.contains(e.target as Node)
       )
         return
       if (e.pointerType === 'touch' && e.clientY < 32) {
-        e.preventDefault()
+        edgeTouch = true
         e.stopPropagation()
-        show()
       } else hide()
+    },
+    { signal, capture: true },
+  )
+  // Reveal only after the tap, so it cannot activate a newly exposed button.
+  game.addEventListener(
+    'click',
+    (e) => {
+      if (!edgeTouch || !e.detail) return
+      edgeTouch = false
+      e.stopPropagation()
+      show()
     },
     { signal, capture: true },
   )
