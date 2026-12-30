@@ -1,4 +1,11 @@
 import { test, expect } from '@playwright/test'
+test('the Portarium logo and name share a link to the gallery', async ({ page }) => {
+  await page.goto('./')
+  const home = page.getByRole('link', { name: 'Portarium', exact: true })
+  await expect(home).toHaveAttribute('href', 'https://portarium.github.io/')
+  await expect(home.locator('img')).toBeVisible()
+})
+
 test('launch, save, resume, restart and exit', async ({ page }) => {
   page.on('pageerror', (error) => console.error(error))
   page.on('console', (msg) => {
