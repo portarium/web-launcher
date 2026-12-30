@@ -21,6 +21,11 @@ test('launch, save, resume, restart and exit', async ({ page }) => {
   await page.goto('./')
   if (!process.env.CI) await page.screenshot({ path: 'test-results/home.png' })
   await launch()
+  // Pthread builds can set the window title after the first frame.
+  await page.evaluate(() => {
+    document.title = 'SDL window'
+  })
+  await expect(page).toHaveTitle('Signal Run — Portarium')
   await page.setViewportSize({ width: 1200, height: 600 })
   await expect(page.locator('#game')).toHaveCSS('width', '1200px')
   await expect(page.locator('#game')).toHaveCSS('height', '600px')

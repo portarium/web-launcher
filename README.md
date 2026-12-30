@@ -70,10 +70,17 @@ Release engine resources in stop and bind input handlers to the signal.
 
 ## Profiles for the six ports
 
-Use `...portProfile('fallout1-web', language)` in an adapter object to get
-the installation rules, options and save codec. Pass the port metadata,
-artwork and engine-specific `start(session)` separately. Profiles are
-tested against synthetic fixtures. Existing ports still run independently.
+All six ports bundle the launcher at build time. Each one publishes its own
+site and can test a local launcher checkout with
+`make web-dist LAUNCHER_DIR=/absolute/path/to/web-launcher` after `npm ci`
+in that checkout. To update an existing site after a launcher change,
+rebuild the port.
+
+Use `...portProfile('1oom-web', language)` in an adapter to get installation
+rules, options and the save codec. Supply metadata, artwork and the engine's
+`start(session)` separately. The two Fallout ports use
+`falloutAdapter(game, language, metadata, cover, PORT_BUILD)` with
+`game` set to `fallout1` or `fallout2`.
 
 | Profile | Installation and controls | Save exchange |
 | --- | --- | --- |
@@ -88,8 +95,15 @@ settings to arguments, configuration files or environment variables. Use
 `stageFiles` for MEMFS and `mountPersistent` for IDBFS. The latter returns
 a serialized flush function for visibility changes and exit. For native
 save exchange, restore the path-to-bytes map from `session.storage.load()`
-and write the updated map with `session.storage.save()`. The launcher
-does not automatically migrate older per-port databases.
+and write the updated map with `session.storage.save()`.
+
+Browser storage belongs to an origin, even when games have different URL
+paths. The Fallout adapter copies the old SAVEGAME slots once into separate
+`/persist/fallout1` and `/persist/fallout2` databases. The old slot names
+contain no game ID, so previously shared slots can appear in both lists.
+The original database is left intact. Export backups before changing hosts.
+1oom keeps its `/moo` mount, Arcanum uses per-module save folders, Heroes III
+uses VCMI persistence and Space Rangers keeps the WasmFS installation in OPFS.
 
 The demo uses [SDL2 and C++](demo/game/main.cpp) compiled to a modular
 Emscripten runtime. Only the demo accepts arbitrary files. Real ports
@@ -102,8 +116,11 @@ and bundled fonts are served locally.
 
 From the port checkout, run `node $LAUNCHER_DIR/tools/build-port.mjs out/build/web out/dist/web`
 after installing the launcher's dependencies with `npm ci`. The input directory
-must contain a modular ES build named `engine.mjs` and `engine.wasm`. The
-output directory is replaced. The tool checks `web/adapter.ts`, bundles
+defaults to `engine.mjs` and `engine.wasm`. For a custom engine bundle,
+append the entry script and every required sidecar filename in order,
+for example `vcmiclient.js vcmiclient.wasm vcmiclient.data`. Files are
+copied together into a content-addressed directory. The output directory
+is replaced. The tool checks `web/adapter.ts`, bundles
 `web/index.html` with the shared source, and produces a standalone offline
 site. `PORT_BUILD` contains the engine URL, version and repository URL.
 
