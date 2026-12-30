@@ -9,6 +9,7 @@ import type { Session } from './core'
 export * from './files/zip'
 import { readEntries } from './files/zip'
 export * from './ports'
+export { falloutAdapter } from './ports/fallout'
 
 import { version } from '../package.json'
 import html from './ui/home.html?raw'
@@ -41,6 +42,17 @@ export function mount(root: HTMLElement, adapter: Adapter) {
   const pageTitle =
     (document.title || title).replace(/ — Portarium$/, '') + ' — Portarium'
   document.title = pageTitle
+  // Threaded SDL builds can rename the window long after start() resolves.
+  const titleNode = document.querySelector('title')
+  if (titleNode) {
+    new MutationObserver(() => {
+      if (document.title !== pageTitle) document.title = pageTitle
+    }).observe(titleNode, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    })
+  }
   el('#version').textContent = adapter.metadata.version || version
   if (adapter.metadata.source)
     el<HTMLAnchorElement>('nav a').href = adapter.metadata.source
@@ -266,10 +278,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
         monitor(session, running, el('#fps'), () => status(t.storage))
         canvas.focus()
         button('reset').hidden = !running.restart
-        button('reset').onclick = async () => {
-          await running.restart?.()
-          document.title = pageTitle
-        }
+        button('reset').onclick = () => running.restart?.()
         button('exit').onclick = async () => {
           if (game.inert) return
           game.inert = true
@@ -302,9 +311,6 @@ export function mount(root: HTMLElement, adapter: Adapter) {
         control.abort()
         log(String(error))
         report(t.failed)
-      } finally {
-        // SDL sets the browser title when creating its window.
-        document.title = pageTitle
       }
     })
 }

@@ -17,7 +17,7 @@ function options(port: Port, ru: boolean): Option[] {
         {
           key: 'smzoom',
           label: ru ? 'Масштаб карты' : 'Starmap zoom',
-          initial: '1',
+          initial: '3',
           choices: { 1: '1×', 2: '2×', 3: '3×', 4: '4×' },
         },
         {

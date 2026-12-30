@@ -40,7 +40,12 @@ if (errors.length)
     }),
   )
 const hash = createHash('sha256')
-const files = ['engine.mjs', 'engine.wasm']
+// Explicit engine bundles list the entry script first, followed by its assets.
+const files = process.argv.slice(4)
+if (!files.length) files.push('engine.mjs', 'engine.wasm')
+for (const name of files)
+  if (!/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(name))
+    throw Error('Expected an engine filename: ' + name)
 for (const name of files) hash.update(readFileSync(join(engine, name)))
 const folder = 'engine-' + hash.digest('hex').slice(0, 12)
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
@@ -61,7 +66,7 @@ await build({
     PORT_BUILD: JSON.stringify({
       source: 'https://github.com/' + repository,
       version,
-      engine: './' + folder + '/engine.mjs',
+      engine: './' + folder + '/' + files[0],
     }),
   },
   build: { outDir, emptyOutDir: true },

@@ -16,6 +16,11 @@ export function preferences(
     stored = JSON.parse(localStorage.getItem(key) || '{}') || {}
   } catch {}
   const values: Settings = {}
+  const minimum = ['arcanum-web', 'heroes3-web'].includes(id)
+    ? 800
+    : id.startsWith('fallout')
+      ? 640
+      : 320
   const fields: Option[] = [
     {
       key: 'resolution',
@@ -25,8 +30,8 @@ export function preferences(
         fit: t.fit,
         ...Object.fromEntries(
           [
-            ...(id.startsWith('fallout') ? [] : ['320x240']),
-            '640x480',
+            ...(minimum <= 320 ? ['320x240'] : []),
+            ...(minimum <= 640 ? ['640x480'] : []),
             '800x600',
             '960x720',
             '1024x768',
