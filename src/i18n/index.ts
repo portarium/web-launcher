@@ -8,6 +8,8 @@ export const messages = {
     keep: 'Copy the selected files to browser storage? They will be available offline.',
     remove: 'Forget this installation? Saved games and settings will stay.',
     kept: 'Stored locally',
+    quota:
+      'Browser storage is full. Free up space or try a regular browser window outside private mode.',
     storage:
       'Could not access local files. Check available space and permissions.',
     options: 'Settings',
@@ -66,6 +68,8 @@ export const messages = {
     keep: 'Скопировать выбранные файлы в хранилище браузера для работы офлайн?',
     remove: 'Удалить копию игры? Сохранения и настройки останутся.',
     kept: 'В браузере',
+    quota:
+      'Недостаточно места в хранилище браузера. Освободите место или откройте игру в обычном окне без режима инкогнито.',
     storage:
       'Не удалось открыть данные. Проверьте свободное место и разрешения.',
     options: 'Настройки',

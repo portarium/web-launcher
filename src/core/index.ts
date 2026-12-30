@@ -56,6 +56,7 @@ export type Adapter = {
   bundledSaves?: (files: Selection) => Selection
   validate?: (files: Selection) => void
   requiresIsolation?: boolean
+  requiresInstallation?: boolean
   demo?: boolean
   worker?: string
   saves?: {

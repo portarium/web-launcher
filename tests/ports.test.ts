@@ -94,3 +94,32 @@ it('stages files and serializes IDBFS sync calls', async () => {
     stageFiles(fs, '/game', files('../test'), () => {}),
   ).rejects.toThrow()
 })
+
+it('requires a completed local installation for the OPFS-backed Rangers engine', () => {
+  expect(portProfile('space-rangers-web').requiresInstallation).toBe(true)
+  expect(portProfile('heroes3-web').requiresInstallation).toBe(false)
+})
+
+it('checks VCMI chunks, preserves scenario folders and merges saves', () => {
+  const codec = portProfile('heroes3-web').saves!
+  const bytes = new TextEncoder().encode(
+    'VCMI\x01\0\0\0' +
+      ['META', 'HEAD', 'GAME', 'RPLY']
+        .map((id) => id + '\x01\0\0\0\x01\0\0\0x')
+        .join(''),
+  )
+  const previous = { 'One/Test.vsgm1': bytes }
+  const merged = codec.decode(
+    { 'Saves/Two/Test.vsgm1': bytes, 'settings.json': data },
+    previous,
+  )
+  expect(codec.encode(merged)).toEqual({ ...previous, 'Two/Test.vsgm1': bytes })
+  expect(codec.describe!(merged)).toContain('Two/Test')
+  for (const invalid of [data, bytes.subarray(0, 8), bytes.subarray(0, -1)])
+    expect(() => codec.decode({ 'Test.vsgm1': invalid }, previous)).toThrow()
+  for (const path of ['test.gm1', '../other.vsgm1', 'Saves//a.vsgm1'])
+    expect(() => codec.decode({ [path]: bytes })).toThrow()
+  expect(() =>
+    codec.decode({ 'a.vsgm1': bytes, 'Saves/A.vsgm1': bytes }),
+  ).toThrow()
+})

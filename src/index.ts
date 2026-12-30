@@ -126,6 +126,14 @@ export function mount(root: HTMLElement, adapter: Adapter) {
     bar.hidden = false
     bar.value = fraction
   }
+  function storageError(error: unknown) {
+    log(String(error))
+    report(
+      error instanceof DOMException && error.name === 'QuotaExceededError'
+        ? t.quota
+        : t.storage,
+    )
+  }
   async function busy(action: () => Promise<void>) {
     if (home.inert) return
     home.inert = true
@@ -135,8 +143,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
     try {
       await action()
     } catch (error) {
-      log(String(error))
-      report(t.storage)
+      storageError(error)
     } finally {
       home.inert = false
       bar.hidden = true
@@ -146,7 +153,8 @@ export function mount(root: HTMLElement, adapter: Adapter) {
     files = next
     settings.render(files)
     const ready = files.length > 0
-    play.disabled = !ready || needsIsolation
+    play.disabled =
+      !ready || needsIsolation || (!!adapter.requiresInstallation && !kept)
     el('#clear').hidden = !ready && !kept
     el('#clear').textContent = kept ? t.forget : t.clear
     el('#remember').hidden = !ready || kept
@@ -183,8 +191,8 @@ export function mount(root: HTMLElement, adapter: Adapter) {
             kept = true
             update(await storage.restore())
             report('')
-          } catch {
-            report(t.storage)
+          } catch (error) {
+            storageError(error)
           }
         }
         await refresh()

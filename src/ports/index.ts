@@ -1,6 +1,7 @@
 import type { Adapter, Option } from '../core'
 import type { Selection } from '../files'
 import { expandGameFiles } from '../files/zip'
+import { vcmiSaves } from './vcmi'
 import { nativeSaves } from './saves'
 export type Port =
   | '1oom-web'
@@ -139,6 +140,7 @@ export function portProfile(
   | 'validate'
   | 'prepare'
   | 'requiresIsolation'
+  | 'requiresInstallation'
   | 'saves'
   | 'bundledSaves'
 > {
@@ -167,8 +169,9 @@ export function portProfile(
     id: port,
     options: options(port, lang === 'ru'),
     validate,
+    requiresInstallation: port === 'space-rangers-web',
     requiresIsolation: ['heroes3-web', 'space-rangers-web'].includes(port),
-    saves: port === 'heroes3-web' ? undefined : nativeSaves(port),
+    saves: port === 'heroes3-web' ? vcmiSaves : nativeSaves(port),
     bundledSaves(files) {
       return relative(files).filter(({ path }) =>
         port.startsWith('fallout')
