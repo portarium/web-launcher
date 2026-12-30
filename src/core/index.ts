@@ -6,6 +6,7 @@ export type Settings = Record<string, string | boolean>
 export type Option = {
   key: string
   label: string
+  description?: string
   initial: string | boolean
   choices?:
     Record<string, string> | ((files: Selection) => Record<string, string>)

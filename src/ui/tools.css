@@ -47,7 +47,41 @@ details[open] summary {
   gap: 8px;
   flex-wrap: wrap;
 }
+#fields .setting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#fields .setting-help {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  padding: 0;
+  border-radius: 50%;
+  color: #bbc1c5;
+  background: transparent;
+}
+#fields .setting:hover .setting-help,
+#fields .setting:focus-within .setting-help {
+  color: #baff76;
+  border-color: #85a864;
+}
+#fields [role='tooltip'] {
+  position: fixed;
+  width: min(330px, calc(100vw - 16px));
+  z-index: 5;
+  pointer-events: none;
+  color: #f1f3ee;
+  background: #121617;
+  border: 1px solid #545f50;
+  padding: 10px 13px;
+  border-radius: 9px;
+  box-shadow: 0 6px 18px #0006;
+  line-height: 1.45;
+}
 #fields label {
+  flex: 1;
+  min-width: 0;
   justify-content: space-between;
 }
 #fields select {

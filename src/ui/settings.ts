@@ -1,3 +1,4 @@
+import { hints, settingHint } from './hints'
 import type { Option, Settings } from '../core'
 import type { Selection } from '../files'
 import type { messages } from '../i18n'
@@ -8,6 +9,7 @@ export function preferences(
   t: typeof messages.en,
   options: Option[] = [],
 ) {
+  const attachHint = hints(container)
   const key = 'portarium:options:' + id
   let stored: Settings = {}
   try {
@@ -103,7 +105,10 @@ export function preferences(
         toggle.onchange = () => commit(toggle.checked)
         label.append(toggle)
       }
-      container.append(label)
+      const description = settingHint(id, field, document.documentElement.lang)
+      container.append(
+        description ? attachHint(label, description, field.key) : label,
+      )
     }
   }
   function resolution(): [number, number] {
