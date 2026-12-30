@@ -85,11 +85,18 @@ export function hints(container: HTMLElement) {
     if (e.key === 'Escape') close()
   })
   document.addEventListener('pointerdown', (e) => {
-    if (!active?.parentElement?.contains(e.target as Node)) close()
+    if (
+      !active?.parentElement
+        ?.querySelector('.setting-name')
+        ?.contains(e.target as Node)
+    )
+      close()
   })
   function position() {
     if (!active) return
-    const bounds = active.parentElement?.getBoundingClientRect()
+    const bounds = active.parentElement
+      ?.querySelector('.setting-name')
+      ?.getBoundingClientRect()
     if (!bounds || bounds.bottom < 0 || bounds.top > innerHeight) return close()
     const { width, height } = active.getBoundingClientRect()
     const above = bounds.top - height - 6
@@ -110,38 +117,31 @@ export function hints(container: HTMLElement) {
 
   return function attach(
     label: HTMLLabelElement,
+    name: HTMLSpanElement,
     description: string,
     key: string,
   ) {
     const control = label.querySelector('select,input')!
     const row = document.createElement('div')
     row.className = 'setting'
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.className = 'setting-help'
-    button.textContent = '?'
-    button.setAttribute(
-      'aria-label',
-      document.documentElement.lang === 'ru' ? 'Подсказка' : 'Help',
-    )
+    name.className = 'setting-name'
     const tip = document.createElement('span')
     tip.id = 'hint-' + key
     tip.setAttribute('role', 'tooltip')
     tip.textContent = description
     tip.hidden = true
     control.setAttribute('aria-describedby', tip.id)
-    button.setAttribute('aria-describedby', tip.id)
-    row.append(label, button, tip)
+    row.append(label, tip)
     function show() {
       close()
       active = tip
       tip.hidden = false
       position()
     }
-    row.onpointerenter = (e) => {
+    name.onpointerenter = (e) => {
       if (e.pointerType === 'mouse') show()
     }
-    row.onpointerleave = (e) => {
+    name.onpointerleave = (e) => {
       if (e.pointerType === 'mouse' && active === tip) close()
     }
     row.addEventListener('focusin', (e) => {
@@ -150,7 +150,13 @@ export function hints(container: HTMLElement) {
     row.addEventListener('focusout', () => {
       if (active === tip) close()
     })
-    button.onclick = () => show()
+    name.onclick = (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        e.preventDefault()
+        if (active === tip) close()
+        else show()
+      }
+    }
     return row
   }
 }

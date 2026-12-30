@@ -65,7 +65,9 @@ export function preferences(
     container.replaceChildren()
     for (const field of fields) {
       const label = document.createElement('label')
-      label.textContent = field.label
+      const name = document.createElement('span')
+      name.textContent = field.label
+      label.append(name)
       const choice = stored[field.key] ?? field.initial
       const commit = (v: string | boolean) => {
         values[field.key] = stored[field.key] = v
@@ -107,7 +109,7 @@ export function preferences(
       }
       const description = settingHint(id, field, document.documentElement.lang)
       container.append(
-        description ? attachHint(label, description, field.key) : label,
+        description ? attachHint(label, name, description, field.key) : label,
       )
     }
   }
