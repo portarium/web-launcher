@@ -230,9 +230,10 @@ export function mount(root: HTMLElement, adapter: Adapter) {
       report(t.loading)
       const control = new AbortController()
       const canvas = adapter.canvas ?? document.createElement('canvas')
-      canvas.id = 'screen'
+      // SDL2 queries #canvas directly when sizing the WebGL buffer and binding input.
+      canvas.id = 'canvas'
       canvas.tabIndex = 0
-      el('#screen').replaceWith(canvas)
+      el('#canvas').replaceWith(canvas)
       const status = (value: string) => {
         el('[role=status]').textContent = value
       }

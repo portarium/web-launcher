@@ -98,26 +98,37 @@ progress {
   color: #c1ff75;
   font: 13px monospace;
 }
-#game[data-display='native'] #screen {
+/* Fit the border to the available canvas width, keeping both edges flush. */
+#game[data-display='fit']:not(:fullscreen) {
+  width: min(100%, calc(max(180px, 100dvh - 245px) * var(--aspect) + 2px));
+  margin-inline: auto;
+}
+#game[data-display='fit']:not(:fullscreen) #canvas {
+  width: 100%;
+}
+#game [role='status']:empty {
+  display: none;
+}
+#game[data-display='native'] #canvas {
   width: auto;
   max-width: 100%;
   max-height: 78dvh;
 }
-#game[data-display='stretch'] #screen {
+#game[data-display='stretch'] #canvas {
   width: 100%;
   height: calc(100dvh - 245px);
 }
-#game:fullscreen[data-display='stretch'] #screen {
+#game:fullscreen[data-display='stretch'] #canvas {
   height: calc(100dvh - 145px);
 }
-#game #screen {
+#game #canvas {
   max-width: 100%;
   touch-action: none;
 }
-#game:fullscreen #screen {
+#game:fullscreen #canvas {
   width: min(100%, calc((100dvh - 145px) * var(--aspect, 1.69)));
 }
-#game:fullscreen[data-display='native'] #screen {
+#game:fullscreen[data-display='native'] #canvas {
   width: auto;
 }
 #game .toolbar {
