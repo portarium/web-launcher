@@ -41,7 +41,7 @@ export type Adapter = {
     version?: string
     source?: string
   }
-  artwork: (canvas: HTMLCanvasElement) => void
+  artwork: string | ((canvas: HTMLCanvasElement) => void)
   canvas?: HTMLCanvasElement
   storage?: (
     fallback: Session['storage'],

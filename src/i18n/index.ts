@@ -28,6 +28,10 @@ export const messages = {
     debug: 'Debug logging',
     log: 'Download log',
     install: 'Install',
+    preparing:
+      'Preparing the game for offline play. You can select your files now.',
+    prepareFailed:
+      'Could not prepare the game. Check your connection and browser storage, then reload.',
     offline: 'Available offline',
     isolation: 'Cross-origin isolation required. Reload after installation.',
     upgrade: 'Update ready. Close all game tabs to apply.',
@@ -82,6 +86,9 @@ export const messages = {
     debug: 'Отладка',
     log: 'Скачать журнал',
     install: 'Установить',
+    preparing: 'Готовим игру для запуска офлайн. Уже можно выбрать файлы.',
+    prepareFailed:
+      'Не удалось подготовить игру. Проверьте подключение и место в браузере, затем обновите страницу.',
     offline: 'Доступно офлайн',
     isolation: 'Нужна изоляция страницы. Обновите её после установки.',
     upgrade: 'Обновление готово. Закройте вкладки игры для обновления.',

@@ -64,8 +64,21 @@ export function mount(root: HTMLElement, adapter: Adapter) {
     el('.summary span').textContent = adapter.metadata.game_files || t.files
     el('[data-t=info]').textContent = adapter.metadata.game_files || description
   }
-  install(root, t, adapter.worker)
-  adapter.artwork(el<HTMLCanvasElement>('#art'))
+  const needsIsolation = !!adapter.requiresIsolation && !crossOriginIsolated
+  install(root, t, adapter.worker, needsIsolation)
+  const art = el<HTMLImageElement>('#art')
+  if (typeof adapter.artwork === 'string') {
+    art.src = adapter.artwork
+  } else {
+    // The demo draws its own landscape. Port screenshots use the original file.
+    const landscape = document.createElement('canvas')
+    landscape.id = art.id
+    landscape.width = 480
+    landscape.height = 164
+    landscape.setAttribute('aria-hidden', 'true')
+    art.replaceWith(landscape)
+    adapter.artwork(landscape)
+  }
   button('language').textContent = lang === 'ru' ? 'EN' : 'RU'
   button('language').onclick = () => {
     localStorage.setItem('portarium:lang', lang === 'ru' ? 'en' : 'ru')
@@ -123,7 +136,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
     files = next
     settings.render(files)
     const ready = files.length > 0
-    play.disabled = !ready
+    play.disabled = !ready || needsIsolation
     el('#clear').hidden = !ready && !kept
     el('#clear').textContent = kept ? t.forget : t.clear
     el('#remember').hidden = !ready || kept
@@ -251,7 +264,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
       canvas.tabIndex = 0
       el('#canvas').replaceWith(canvas)
       const status = (value: string) => {
-        el('[role=status]').textContent = value
+        el('#game [role=status]').textContent = value
       }
       status('')
       const session: Session = {

@@ -273,23 +273,7 @@ export function falloutAdapter(
       version: build.version,
       source: build.source,
     },
-    artwork(art) {
-      const image = new Image()
-      image.onload = () => {
-        const ctx = art.getContext('2d')!
-        art.width = 960
-        art.height = 328
-        ctx.fillStyle = '#19182b'
-        ctx.fillRect(0, 0, 960, 328)
-        ctx.drawImage(image, 320, 0)
-        const shade = ctx.createLinearGradient(320, 0, 590, 0)
-        shade.addColorStop(0, '#19182b')
-        shade.addColorStop(1, 'transparent')
-        ctx.fillStyle = shade
-        ctx.fillRect(320, 0, 270, 328)
-      }
-      image.src = cover
-    },
+    artwork: cover,
     async start(session) {
       log = session.log
       const { engine, fs, saves, flush } = await ready(session.files)
