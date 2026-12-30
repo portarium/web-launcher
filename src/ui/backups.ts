@@ -19,6 +19,7 @@ export function backups(
   t: typeof messages.en,
   report: (message: string) => void,
   settings: import('../core').Settings,
+  track: (event: 'save_imported' | 'save_exported') => void,
 ) {
   const get = (id: string) => root.querySelector<HTMLButtonElement>('#' + id)!
   const codec = adapter.saves
@@ -68,8 +69,10 @@ export function backups(
           String(settings.module || 'Arcanum'),
         )
         if (value === undefined) throw Error()
-        if (previous === undefined || confirm(t.replace))
+        if (previous === undefined || confirm(t.replace)) {
           await storage.save(value)
+          track('save_imported')
+        }
       })
     }
     input.value = ''
@@ -81,6 +84,7 @@ export function backups(
         adapter.id + '-saves.zip',
         new Blob([zip], { type: 'application/zip' }),
       )
+      track('save_exported')
     })
   get('erase').onclick = () =>
     task(async () => {

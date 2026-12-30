@@ -1,3 +1,4 @@
+import { analytics } from './runtime/analytics'
 import { viewport } from './ui/viewport'
 import './ui/style.css'
 import './ui/tools.css'
@@ -65,6 +66,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
     el('[data-t=info]').textContent = adapter.metadata.game_files || description
   }
   const needsIsolation = !!adapter.requiresIsolation && !crossOriginIsolated
+  const track = analytics(adapter, needsIsolation)
   install(root, t, adapter.worker, needsIsolation)
   const art = el<HTMLImageElement>('#art')
   if (typeof adapter.artwork === 'string') {
@@ -110,7 +112,15 @@ export function mount(root: HTMLElement, adapter: Adapter) {
     el('#error').textContent = text
     if (text) log(text)
   }
-  const refresh = backups(root, adapter, storage, t, report, settings.values)
+  const refresh = backups(
+    root,
+    adapter,
+    storage,
+    t,
+    report,
+    settings.values,
+    track,
+  )
   const bar = el<HTMLProgressElement>('progress')
   const progress = (fraction: number) => {
     bar.hidden = false
@@ -156,6 +166,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
   function accept(source: Selection | Promise<Selection>) {
     if (kept) return
     return busy(async () => {
+      const nextBeforeImport = files
       try {
         let next = await source
         const bundled = adapter.bundledSaves?.(next)
@@ -163,10 +174,12 @@ export function mount(root: HTMLElement, adapter: Adapter) {
         if (!next.length) throw Error()
         adapter.validate?.(next)
         update(next)
+        track('game_files_ready')
         if (adapter.rememberOnImport) {
           try {
             report(t.copying)
             await storage.remember(next, progress)
+            track('game_files_saved')
             kept = true
             update(await storage.restore())
             report('')
@@ -184,6 +197,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
               String(settings.values.module || 'Arcanum'),
             )
             await storage.save(value)
+            track('save_imported')
             await refresh()
           } catch {
             report(t.invalidSave)
@@ -191,6 +205,8 @@ export function mount(root: HTMLElement, adapter: Adapter) {
         }
       } catch (error) {
         log(String(error))
+        if (files !== nextBeforeImport) return report(t.storage)
+        track('game_files_rejected')
         report(adapter.demo ? t.invalid : hint)
       }
     })
@@ -202,6 +218,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
       kept = saved.length > 0
       if (kept) adapter.validate?.(saved)
       update(saved)
+      if (kept) track('game_files_restored')
     } catch (error) {
       kept = true
       update([])
@@ -214,6 +231,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
       void busy(async () => {
         report(t.copying)
         await storage.remember(files, progress)
+        track('game_files_saved')
         kept = true
         update(await storage.restore())
         report('')
@@ -223,6 +241,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
     if (!kept || confirm(t.remove))
       void busy(async () => {
         if (kept) await storage.forget()
+        track('game_files_cleared')
         kept = false
         update([])
       })
@@ -256,6 +275,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
         report(t.isolation)
         return
       }
+      track('game_launch_attempt')
       report(t.loading)
       const control = new AbortController()
       const canvas = adapter.canvas ?? document.createElement('canvas')
@@ -291,7 +311,10 @@ export function mount(root: HTMLElement, adapter: Adapter) {
         monitor(session, running, el('#fps'), () => status(t.storage))
         canvas.focus()
         button('reset').hidden = !running.restart
-        button('reset').onclick = () => running.restart?.()
+        button('reset').onclick = () => {
+          track('game_restart_requested')
+          running.restart?.()
+        }
         button('exit').onclick = async () => {
           if (game.inert) return
           game.inert = true
@@ -303,6 +326,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
             game.inert = false
             return
           }
+          track('game_exit')
           control.abort()
           try {
             await running.stop()
@@ -320,7 +344,9 @@ export function mount(root: HTMLElement, adapter: Adapter) {
           }
         }
         report('')
+        track('game_start')
       } catch (error) {
+        track('game_launch_failed')
         control.abort()
         log(String(error))
         report(t.failed)
