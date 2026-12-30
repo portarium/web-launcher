@@ -52,6 +52,10 @@ Release engine resources in stop and bind input handlers to the signal.
   logging and adapter-defined options per game. The FPS counter measures
   browser animation frames. Signal Run keeps its native 400 × 236 pixel grid
   and uses the resolution as a display bound.
+- **Fit window** uses the whole browser viewport without a permanent toolbar.
+  Move the pointer to the top edge, tap there or press Shift+Tab for controls.
+  Smaller presets keep the frame. The selector filters by the current viewport
+  in CSS pixels. Resizing never changes the running game's internal resolution.
 - **Keep on device** streams files into OPFS with an IndexedDB fallback.
   The manifest is committed after the copy completes. Forgetting a local
   installation preserves the game’s settings and saves.

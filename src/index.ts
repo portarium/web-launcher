@@ -1,3 +1,4 @@
+import { viewport } from './ui/viewport'
 import './ui/style.css'
 import './ui/tools.css'
 import { preferences } from './ui/settings'
@@ -258,6 +259,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
         game.style.setProperty('--aspect', String(canvas.width / canvas.height))
         home.hidden = true
         game.hidden = false
+        viewport(root, game, session)
         monitor(session, running, el('#fps'), () => status(t.storage))
         canvas.focus()
         button('reset').hidden = !running.restart

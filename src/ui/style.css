@@ -261,7 +261,7 @@ dialog button {
 }
 #canvas {
   display: block;
-  width: min(100%, calc((100dvh - 245px) * var(--aspect, 1.69)));
+  width: 100%;
   height: auto;
   image-rendering: pixelated;
   outline: none;
@@ -273,12 +273,6 @@ dialog button {
 }
 #exit {
   margin-right: auto;
-}
-#game:fullscreen {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: #101d23;
 }
 [role='status'],
 #error:not(:empty) {

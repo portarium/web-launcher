@@ -130,11 +130,6 @@ mount(document.querySelector('#app')!, {
       },
       { signal },
     )
-    if (settings.resolution !== 'fit')
-      canvas.style.maxWidth =
-        'min(100%, ' +
-        Math.min(resolution[0], (resolution[1] * 400) / 236) +
-        'px)'
     progress(1)
     let frame = 0
     function render(t: number) {

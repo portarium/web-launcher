@@ -53,6 +53,8 @@ export function preferences(
     { key: 'debug', label: t.debug, initial: false },
     ...options,
   ]
+  let updateSizes = () => {}
+  window.addEventListener('resize', () => updateSizes())
   function render(files: Selection) {
     container.replaceChildren()
     for (const field of fields) {
@@ -69,12 +71,24 @@ export function preferences(
             ? field.choices(files)
             : field.choices
         const select = document.createElement('select')
-        for (const [value, text] of Object.entries(items))
-          select.add(new Option(text, value))
-        select.value = String(choice)
-        if (select.selectedIndex < 0) select.selectedIndex = 0
-        select.disabled = !select.length
-        values[field.key] = select.value
+        const populate = () => {
+          select.replaceChildren()
+          for (const [value, text] of Object.entries(items)) {
+            if (field.key === 'resolution' && value !== 'fit') {
+              const [width, height] = value.split('x').map(Number)
+              if (width > window.innerWidth || height > window.innerHeight)
+                continue
+            }
+            select.add(new Option(text, value))
+          }
+          // Keep the preferred preset in storage when it temporarily doesn't fit.
+          select.value = String(stored[field.key] ?? field.initial)
+          if (select.selectedIndex < 0) select.selectedIndex = 0
+          select.disabled = !select.length
+          values[field.key] = select.value
+        }
+        if (field.key === 'resolution') updateSizes = populate
+        populate()
         select.onchange = () => commit(select.value)
         label.append(select)
       } else {

@@ -98,38 +98,89 @@ progress {
   color: #c1ff75;
   font: 13px monospace;
 }
-/* Fit the border to the available canvas width, keeping both edges flush. */
-#game[data-display='fit']:not(:fullscreen) {
-  width: min(100%, calc(max(180px, 100dvh - 245px) * var(--aspect) + 2px));
-  margin-inline: auto;
+/* A smaller preset keeps the launcher frame and never grows beyond the preset. */
+.playing-frame {
+  width: min(96%, calc(var(--frame-width) + 2px));
+  min-width: min(96%, 540px);
+  padding-block: 16px;
 }
-#game[data-display='fit']:not(:fullscreen) #canvas {
-  width: 100%;
+.playing-frame #game {
+  width: min(
+    100%,
+    calc(var(--frame-width) + 2px),
+    calc(max(180px, 100dvh - 245px) * var(--aspect) + 2px)
+  );
+  margin-inline: auto;
 }
 #game [role='status']:empty {
   display: none;
 }
-#game[data-display='native'] #canvas {
-  width: auto;
-  max-width: 100%;
-  max-height: 78dvh;
-}
-#game[data-display='stretch'] #canvas {
-  width: 100%;
-  height: calc(100dvh - 245px);
-}
-#game:fullscreen[data-display='stretch'] #canvas {
-  height: calc(100dvh - 145px);
-}
 #game #canvas {
   max-width: 100%;
-  touch-action: none;
 }
-#game:fullscreen #canvas {
-  width: min(100%, calc((100dvh - 145px) * var(--aspect, 1.69)));
-}
-#game:fullscreen[data-display='native'] #canvas {
+#game[data-display='native'] #canvas {
   width: auto;
+  max-height: min(var(--frame-height), 78dvh);
+}
+.playing-frame #game[data-display='stretch'] #canvas {
+  height: min(var(--frame-height), max(180px, 100dvh - 245px));
+}
+.playing-fit {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+.playing-fit > header,
+.playing-fit > footer {
+  display: none;
+}
+.playing-fit #game {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  grid-template: 100% / 100%;
+  background: black;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.playing-fit #game #canvas {
+  width: min(100%, calc(100dvh * var(--aspect)));
+  height: auto;
+  max-height: 100%;
+  max-width: 100%;
+}
+.playing-fit #game[data-display='stretch'] #canvas {
+  width: 100%;
+  height: 100%;
+}
+.playing-fit #game .toolbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  background: linear-gradient(#000b, transparent);
+  visibility: hidden;
+}
+.playing-fit #game.controls-open .toolbar,
+.playing-fit #game .toolbar:focus-within {
+  visibility: visible;
+}
+.playing-fit #fps {
+  visibility: visible;
+  pointer-events: none;
+  text-shadow: 0 1px 3px #000;
+}
+.playing-fit #game [role='status'] {
+  position: absolute;
+  bottom: 0;
+  padding: 5px 12px;
+  pointer-events: none;
+  background: #000a;
 }
 #game .toolbar {
   flex-wrap: wrap;
