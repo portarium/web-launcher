@@ -22,6 +22,9 @@ test('keep files offline, forget independently and round-trip progress', async (
   await page.click('#options summary')
   await page.getByLabel('Resolution').selectOption('800x600')
   await page.getByLabel('Show FPS').check()
+  await page.evaluate(() =>
+    history.replaceState(null, '', '?from=legacy#launcher'),
+  )
   await context.setOffline(true)
   await page.reload()
   await expect(page.locator('.summary b')).toHaveText('demo.any')
@@ -44,13 +47,11 @@ test('keep files offline, forget independently and round-trip progress', async (
   const download = await pending
   const path = test.info().outputPath('game.zip')
   await download.saveAs(path)
-  await page
-    .locator('#backup')
-    .setInputFiles({
-      name: 'invalid.zip',
-      mimeType: 'application/zip',
-      buffer: Buffer.from('oops'),
-    })
+  await page.locator('#backup').setInputFiles({
+    name: 'invalid.zip',
+    mimeType: 'application/zip',
+    buffer: Buffer.from('oops'),
+  })
   await expect(page.locator('#error')).toContainText('Invalid')
   await expect(page.locator('#export')).toBeEnabled()
   await page.click('#erase')

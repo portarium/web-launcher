@@ -30,6 +30,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return
   const url = new URL(request.url)
   url.search = ''
+  url.hash = ''
   if (url.href === self.registration.scope) url.pathname += 'index.html'
   if (!assets.includes(url.href)) return
   event.respondWith(
