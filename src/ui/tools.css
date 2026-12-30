@@ -98,33 +98,8 @@ progress {
   color: #c1ff75;
   font: 13px monospace;
 }
-/* A smaller preset keeps the launcher frame and never grows beyond the preset. */
-.playing-frame {
-  width: min(96%, calc(var(--frame-width) + 2px));
-  min-width: min(96%, 540px);
-  padding-block: 16px;
-}
-.playing-frame #game {
-  width: min(
-    100%,
-    calc(var(--frame-width) + 2px),
-    calc(max(180px, 100dvh - 245px) * var(--aspect) + 2px)
-  );
-  margin-inline: auto;
-}
-#game [role='status']:empty {
-  display: none;
-}
-#game #canvas {
-  max-width: 100%;
-}
-#game[data-display='native'] #canvas {
-  width: auto;
-  max-height: min(var(--frame-height), 78dvh);
-}
-.playing-frame #game[data-display='stretch'] #canvas {
-  height: min(var(--frame-height), max(180px, 100dvh - 245px));
-}
+/* Keep a smaller preset at its selected size. Only the version takes space. */
+.playing-frame,
 .playing-fit {
   position: fixed;
   inset: 0;
@@ -133,9 +108,45 @@ progress {
   margin: 0;
   padding: 0;
 }
+.playing-frame {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+}
+.playing-frame > header,
+.playing-frame > footer > :not(.build),
+.playing-frame .build > :not(#version),
 .playing-fit > header,
-.playing-fit > footer {
+.playing-fit > footer,
+#game [role='status']:empty {
   display: none;
+}
+.playing-frame > footer {
+  height: var(--version-height);
+  margin: 0;
+  font-size: 12px;
+}
+#game {
+  position: relative;
+}
+.playing-frame #game {
+  width: calc(
+    min(var(--frame-width), var(--frame-height) * var(--aspect)) + 2px
+  );
+  border-radius: 2px;
+}
+#game #canvas {
+  max-width: 100%;
+}
+.playing-frame #game[data-display='native'] #canvas {
+  width: auto;
+  max-height: var(--frame-height);
+}
+.playing-frame #game[data-display='stretch'] {
+  width: calc(var(--frame-width) + 2px);
+}
+.playing-frame #game[data-display='stretch'] #canvas {
+  height: var(--frame-height);
 }
 .playing-fit #game {
   position: relative;
@@ -159,23 +170,27 @@ progress {
   width: 100%;
   height: 100%;
 }
-.playing-fit #game .toolbar {
+#game .toolbar {
   position: absolute;
   inset: 0 0 auto;
   z-index: 1;
   background: linear-gradient(#000b, transparent);
   visibility: hidden;
 }
-.playing-fit #game.controls-open .toolbar,
-.playing-fit #game .toolbar:focus-within {
+#game.controls-open .toolbar,
+#game .toolbar:focus-within {
   visibility: visible;
 }
-.playing-fit #fps {
+#fps {
   visibility: visible;
   pointer-events: none;
   text-shadow: 0 1px 3px #000;
 }
-.playing-fit #game [role='status'] {
+#game [role='status'] {
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 100%;
   position: absolute;
   bottom: 0;
   padding: 5px 12px;

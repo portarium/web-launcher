@@ -33,6 +33,7 @@ test('keep files offline, forget independently and round-trip progress', async (
   await expect(page.locator('#fps')).toContainText('FPS')
   await page.keyboard.press('ArrowLeft')
   await expect(page.getByRole('status')).toContainText('Moves 1')
+  await page.keyboard.press('Shift+Tab')
   await page.click('#exit')
   await page.click('#clear')
   await expect(page.locator('#play')).toBeDisabled()

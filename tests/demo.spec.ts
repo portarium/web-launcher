@@ -91,13 +91,28 @@ test('filters both axes, restores the preset and changes layout without restarti
   await expect(sizes).toHaveValue('1024x768')
   await page.locator('#drop input').first().setInputFiles('README.md')
   await page.click('#play')
-  await expect(page.locator('#exit')).toBeVisible()
+  for (const target of [
+    'header',
+    '.toolbar',
+    '#exit',
+    '#notice',
+    '#help',
+    '#engine',
+  ])
+    await expect(page.locator(target)).toBeHidden()
+  const version = page.locator('#version')
+  await expect(version).toBeVisible()
+  expect(await page.locator('footer').innerText()).toBe(
+    await version.innerText(),
+  )
+  await expect(page.locator('#canvas')).toHaveCSS('width', '1024px')
   await page.keyboard.press('ArrowLeft')
   await page.setViewportSize({ width: 900, height: 800 })
   await expect(page.locator('#exit')).toBeHidden()
   await expect(page.locator('#game')).toHaveCSS('width', '900px')
   await page.setViewportSize({ width: 1440, height: 900 })
-  await expect(page.locator('#exit')).toBeVisible()
+  await expect(version).toBeVisible()
+  await page.keyboard.press('Shift+Tab')
   await expect(page.getByRole('status')).toContainText('Moves 1')
   await page.click('#exit')
   await expect(sizes).toHaveValue('1024x768')

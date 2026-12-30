@@ -13,6 +13,8 @@ export function viewport(
     signal,
   } = session
   const toolbar = game.querySelector<HTMLElement>('.toolbar')!
+  const versionHeight = 24
+  root.style.setProperty('--version-height', versionHeight + 'px')
   let timer = 0
   let edgeTouch = false
   function hide() {
@@ -27,8 +29,8 @@ export function viewport(
   function layout() {
     const fill =
       settings.resolution === 'fit' ||
-      width >= innerWidth ||
-      height >= innerHeight ||
+      width + 2 > innerWidth ||
+      height + 2 + versionHeight > innerHeight ||
       document.fullscreenElement === game
     root.classList.toggle('playing-fit', fill)
     root.classList.toggle('playing-frame', !fill)
@@ -42,14 +44,10 @@ export function viewport(
   game.addEventListener(
     'pointermove',
     (e) => {
-      if (
-        !root.classList.contains('playing-fit') ||
-        e.pointerType === 'touch' ||
-        document.pointerLockElement
-      )
-        return
-      if (e.clientY <= 8 || toolbar.contains(e.target as Node)) show()
-      else if (e.clientY > toolbar.offsetHeight + 12) hide()
+      if (e.pointerType === 'touch' || document.pointerLockElement) return
+      const top = game.getBoundingClientRect().top
+      if (e.clientY - top <= 8 || toolbar.contains(e.target as Node)) show()
+      else if (e.clientY > top + toolbar.offsetHeight + 12) hide()
     },
     { signal },
   )
@@ -57,12 +55,11 @@ export function viewport(
     'pointerdown',
     (e) => {
       edgeTouch = false
+      if (toolbar.contains(e.target as Node)) return
       if (
-        !root.classList.contains('playing-fit') ||
-        toolbar.contains(e.target as Node)
-      )
-        return
-      if (e.pointerType === 'touch' && e.clientY < 32) {
+        e.pointerType === 'touch' &&
+        e.clientY - game.getBoundingClientRect().top < 32
+      ) {
         edgeTouch = true
         e.stopPropagation()
       } else hide()
@@ -83,12 +80,7 @@ export function viewport(
   window.addEventListener(
     'keydown',
     (e) => {
-      if (
-        e.key !== 'Tab' ||
-        !e.shiftKey ||
-        !root.classList.contains('playing-fit')
-      )
-        return
+      if (e.key !== 'Tab' || !e.shiftKey) return
       if (toolbar.contains(document.activeElement)) return
       e.preventDefault()
       e.stopImmediatePropagation()
@@ -113,6 +105,7 @@ export function viewport(
       root.classList.remove('playing-fit', 'playing-frame')
       root.style.removeProperty('--frame-width')
       root.style.removeProperty('--frame-height')
+      root.style.removeProperty('--version-height')
     },
     { once: true },
   )

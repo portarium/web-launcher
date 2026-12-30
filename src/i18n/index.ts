@@ -1,7 +1,7 @@
 export const messages = {
   en: {
     controls:
-      'In Fit window, move the pointer to the top edge, tap there or press Shift+Tab for game controls.',
+      'During play, move the pointer to the top edge of the game, tap there or press Shift+Tab for game controls.',
     bundled: 'Import saves from this installation into browser storage?',
     remember: 'Keep on device',
     forget: 'Forget files',
@@ -55,7 +55,7 @@ export const messages = {
   },
   ru: {
     controls:
-      'В режиме «По размеру окна» подведите указатель к верхнему краю, коснитесь его или нажмите Shift+Tab для доступа к кнопкам игры.',
+      'Во время игры подведите указатель к верхнему краю игры, коснитесь его или нажмите Shift+Tab для доступа к кнопкам игры.',
     bundled: 'Импортировать сохранения из выбранной папки в браузер?',
     remember: 'Запомнить',
     forget: 'Забыть файлы',
