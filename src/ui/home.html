@@ -1,0 +1,72 @@
+<header>
+  <strong><img src="./portarium.svg" alt="" />Portarium</strong>
+  <nav>
+    <button id="language"></button
+    ><a href="https://github.com/portarium/web-launcher">GitHub ↗</a>
+  </nav>
+</header>
+<section id="home">
+  <div class="hero">
+    <canvas id="art" width="480" height="164" aria-hidden="true"></canvas>
+    <div class="intro">
+      <small><i></i><span data-t="demo"></span></small>
+      <h1></h1>
+      <p></p>
+    </div>
+  </div>
+  <div class="panel">
+    <div id="drop">
+      <div class="symbol">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 16V3m-6 6 6-6 6 6M3 14v6h18v-6" />
+        </svg>
+      </div>
+      <div class="summary"><b></b><span></span></div>
+      <button id="clear" data-t="clear" hidden></button>
+      <div class="choices">
+        <button id="browse" data-t="choose"></button>
+        <button id="folder">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 6V4h7l3 3h10v13H2z M2 10h20" /></svg
+          ><span data-t="folder"></span>
+        </button>
+      </div>
+      <input type="file" multiple hidden /><input
+        type="file"
+        webkitdirectory
+        multiple
+        hidden
+      />
+    </div>
+    <div class="bottom">
+      <span
+        ><svg viewBox="0 0 24 24">
+          <path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3" /></svg
+        ><span data-t="privacy"></span
+      ></span>
+      <button id="play" disabled>
+        <svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z" /></svg
+        ><span data-t="play"></span>
+      </button>
+    </div>
+    <div id="error" role="alert"></div>
+  </div>
+</section>
+<section id="game" hidden>
+  <div class="toolbar">
+    <button id="exit" data-t="back"></button
+    ><button id="reset" data-t="restart"></button
+    ><button id="full" data-t="full"></button>
+  </div>
+  <canvas id="screen"></canvas>
+  <div role="status"></div>
+</section>
+<footer>
+  <span>Web Launcher &nbsp; / &nbsp; <span id="engine"></span></span
+  ><button id="help" data-t="help"></button>
+</footer>
+<dialog>
+  <h2 data-t="help"></h2>
+  <p data-t="info"></p>
+  <form method="dialog"><button data-t="close"></button></form>
+</dialog>

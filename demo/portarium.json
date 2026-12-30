@@ -1,0 +1,12 @@
+{
+  "title": "Signal Run",
+  "year": 2026,
+  "genre": "Puzzle",
+  "engine": "SDL2",
+  "game_files": "Any file or folder",
+  "launcher": "./",
+  "description": "Guide a little robot across a floating island. Collect all four crystals in as few moves as possible.",
+  "screenshot": "signal-run.png",
+  "image_alt": "Signal Run at sunset",
+  "screenshot_alt": "A robot overlooking a valley at sunset"
+}

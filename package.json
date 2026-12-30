@@ -1,0 +1,24 @@
+{
+  "name": "@portarium/web-launcher",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@fontsource/jersey-10": "^6.0.1",
+    "@fontsource/space-grotesk": "^6.0.2"
+  },
+  "scripts": {
+    "dev": "make && vite",
+    "build": "make && tsc --noEmit && vite build && vite build --config vite.lib.ts",
+    "test": "vitest run tests/unit.test.ts",
+    "e2e": "playwright test",
+    "preview": "vite preview"
+  }
+}
