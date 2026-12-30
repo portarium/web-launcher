@@ -38,6 +38,9 @@ export function mount(root: HTMLElement, adapter: Adapter) {
     root.querySelector<T>(s)!
   const button = (id: string) => el<HTMLButtonElement>('#' + id)
   const { title, description, engine } = adapter.metadata
+  const pageTitle =
+    (document.title || title).replace(/ — Portarium$/, '') + ' — Portarium'
+  document.title = pageTitle
   el('#version').textContent = adapter.metadata.version || version
   if (adapter.metadata.source)
     el<HTMLAnchorElement>('nav a').href = adapter.metadata.source
@@ -263,7 +266,10 @@ export function mount(root: HTMLElement, adapter: Adapter) {
         monitor(session, running, el('#fps'), () => status(t.storage))
         canvas.focus()
         button('reset').hidden = !running.restart
-        button('reset').onclick = () => running.restart?.()
+        button('reset').onclick = async () => {
+          await running.restart?.()
+          document.title = pageTitle
+        }
         button('exit').onclick = async () => {
           if (game.inert) return
           game.inert = true
@@ -296,6 +302,9 @@ export function mount(root: HTMLElement, adapter: Adapter) {
         control.abort()
         log(String(error))
         report(t.failed)
+      } finally {
+        // SDL sets the browser title when creating its window.
+        document.title = pageTitle
       }
     })
 }

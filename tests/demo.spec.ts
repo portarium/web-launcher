@@ -16,6 +16,7 @@ test('launch, save, resume, restart and exit', async ({ page }) => {
       })
     await page.click('#play')
     await expect(page.locator('#canvas')).toBeVisible()
+    await expect(page).toHaveTitle('Signal Run — Portarium')
   }
   await page.goto('./')
   if (!process.env.CI) await page.screenshot({ path: 'test-results/home.png' })
@@ -39,6 +40,7 @@ test('launch, save, resume, restart and exit', async ({ page }) => {
   await expect(status).toContainText('Moves 1')
   await page.mouse.move(400, 2)
   await page.click('#reset')
+  await expect(page).toHaveTitle('Signal Run — Portarium')
   await expect(status).toContainText('Moves 0')
   await page.keyboard.press('Shift+Tab')
   await page.click('#exit')
