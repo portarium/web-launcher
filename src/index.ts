@@ -1,4 +1,15 @@
 import './ui/style.css'
+import './ui/tools.css'
+import { preferences } from './ui/settings'
+import { backups, download } from './ui/backups'
+import { install } from './runtime/install'
+import { monitor } from './runtime/session'
+import type { Session } from './core'
+export * from './files/zip'
+import { readEntries } from './files/zip'
+export * from './ports'
+
+import { version } from '../package.json'
 import html from './ui/home.html?raw'
 import { messages } from './i18n'
 import { select, dropped, size, type Selection } from './files'
@@ -26,9 +37,18 @@ export function mount(root: HTMLElement, adapter: Adapter) {
     root.querySelector<T>(s)!
   const button = (id: string) => el<HTMLButtonElement>('#' + id)
   const { title, description, engine } = adapter.metadata
+  el('#version').textContent = adapter.metadata.version || version
+  if (adapter.metadata.source)
+    el<HTMLAnchorElement>('nav a').href = adapter.metadata.source
   el('h1').textContent = title
   el('.intro p').textContent = description
   el('#engine').textContent = engine + ' + WebAssembly'
+  if (!adapter.demo) {
+    el('small span').textContent = adapter.metadata.genre
+    el('.summary span').textContent = adapter.metadata.game_files || t.files
+    el('[data-t=info]').textContent = adapter.metadata.game_files || description
+  }
+  install(root, t, adapter.worker)
   adapter.artwork(el<HTMLCanvasElement>('#art'))
   button('language').textContent = lang === 'ru' ? 'EN' : 'RU'
   button('language').onclick = () => {
@@ -42,104 +62,224 @@ export function mount(root: HTMLElement, adapter: Adapter) {
     game = el('#game'),
     home = el('#home')
   let files: Selection = [],
-    generation = 0
-  function update(next: Selection, error = '') {
-    generation++
+    kept = false
+  const settings = preferences(adapter.id, el('#fields'), t, adapter.options)
+  const entries: string[] = []
+  const log = (line: string) => {
+    entries.push(new Date().toISOString() + ' ' + line)
+    if (entries.length > 500) entries.shift()
+    if (settings.values.debug) console.debug(line)
+  }
+  log(title + ' / ' + engine + ' / Launcher ' + version)
+  button('log').onclick = () =>
+    download(
+      adapter.id + '.log',
+      new Blob([entries.join('\n')], { type: 'text/plain' }),
+    )
+  const report = (text: string) => {
+    el('#error').textContent = text
+    if (text) log(text)
+  }
+  const refresh = backups(root, adapter, storage, t, report, settings.values)
+  const bar = el<HTMLProgressElement>('progress')
+  const progress = (fraction: number) => {
+    bar.hidden = false
+    bar.value = fraction
+  }
+  async function busy(action: () => Promise<void>) {
+    if (home.inert) return
+    home.inert = true
+    report('')
+    bar.removeAttribute('value')
+    bar.hidden = false
+    try {
+      await action()
+    } catch (error) {
+      log(String(error))
+      report(t.storage)
+    } finally {
+      home.inert = false
+      bar.hidden = true
+    }
+  }
+  function update(next: Selection) {
     files = next
+    settings.render(files)
     const ready = files.length > 0
     play.disabled = !ready
-    el('#clear').hidden = !ready
-    el('.choices').hidden = ready
+    el('#clear').hidden = !ready && !kept
+    el('#clear').textContent = kept ? t.forget : t.clear
+    el('#remember').hidden = !ready || kept
+    el('.choices').hidden = ready || kept
     el('.summary b').textContent = ready
       ? files.length === 1
         ? files[0].file.name
         : t.files + ' · ' + files.length
       : t.drop
-    el('.summary span').textContent = ready ? size(files) : t.hint
-    el('#error').textContent = error
+    el('.summary span').textContent = ready
+      ? size(files) + (kept ? ' · ' + t.kept : '')
+      : hint
     drop.classList.toggle('ready', ready)
+    log('Files: ' + files.length + ' / ' + size(files))
   }
-  function accept(next: Selection) {
-    try {
-      if (!next.length) throw Error()
-      adapter.validate?.(next)
-      update(next)
-    } catch {
-      update([], t.invalid)
-    }
+  const hint = adapter.demo ? t.hint : adapter.metadata.game_files || t.files
+  function accept(source: Selection | Promise<Selection>) {
+    if (kept) return
+    return busy(async () => {
+      try {
+        let next = await source
+        const bundled = adapter.bundledSaves?.(next)
+        if (adapter.prepare) next = await adapter.prepare(next, progress)
+        if (!next.length) throw Error()
+        adapter.validate?.(next)
+        update(next)
+        if (bundled?.length && adapter.saves && confirm(t.bundled)) {
+          try {
+            const previous = await storage.load()
+            const value = adapter.saves.decode(
+              await readEntries(bundled),
+              previous,
+              String(settings.values.module || 'Arcanum'),
+            )
+            await storage.save(value)
+            await refresh()
+          } catch {
+            report(t.invalidSave)
+          }
+        }
+      } catch (error) {
+        log(String(error))
+        report(adapter.demo ? t.invalid : hint)
+      }
+    })
   }
   update([])
-  button('clear').onclick = () => update([])
-  root.querySelectorAll<HTMLInputElement>('input').forEach((input, i) => {
+  void busy(async () => {
+    await refresh()
+    try {
+      const saved = await storage.restore()
+      kept = saved.length > 0
+      if (kept) adapter.validate?.(saved)
+      update(saved)
+    } catch (error) {
+      kept = true
+      update([])
+      throw error
+    }
+  })
+  button('remember').onclick = () => {
+    if (confirm(t.keep))
+      void busy(async () => {
+        report(t.copying)
+        await storage.remember(files, progress)
+        kept = true
+        update(await storage.restore())
+        report('')
+      })
+  }
+  button('clear').onclick = () => {
+    if (!kept || confirm(t.remove))
+      void busy(async () => {
+        if (kept) await storage.forget()
+        kept = false
+        update([])
+      })
+  }
+  root.querySelectorAll<HTMLInputElement>('#drop input').forEach((input, i) => {
     button(i ? 'folder' : 'browse').onclick = () => input.click()
     input.onchange = () => {
-      if (input.files?.length) accept(select(input.files))
+      if (input.files?.length) void accept(select(input.files))
       input.value = ''
     }
   })
   drop.ondragover = (e) => {
     e.preventDefault()
-    drop.classList.add('over')
+    if (!kept) drop.classList.add('over')
   }
   drop.ondragleave = () => drop.classList.remove('over')
-  drop.ondrop = async (e) => {
+  drop.ondrop = (e) => {
     e.preventDefault()
     drop.classList.remove('over')
-    if (!e.dataTransfer || home.inert) return
-    update([])
-    const current = generation
-    try {
-      const next = await dropped(e.dataTransfer)
-      if (current === generation) accept(next)
-    } catch {
-      if (current === generation) update([], t.invalid)
-    }
+    if (e.dataTransfer && !home.inert && !kept)
+      void accept(dropped(e.dataTransfer))
   }
   button('full').hidden = !document.fullscreenEnabled
   button('full').onclick = () =>
     document.fullscreenElement
       ? document.exitFullscreen()
       : game.requestFullscreen()
-  play.onclick = async () => {
-    home.inert = true
-    el('#error').textContent = t.loading
-    const control = new AbortController()
-    const canvas = document.createElement('canvas')
-    canvas.id = 'screen'
-    canvas.tabIndex = 0
-    el('#screen').replaceWith(canvas)
-    try {
-      const running = await adapter.start({
+  play.onclick = () =>
+    busy(async () => {
+      if (adapter.requiresIsolation && !crossOriginIsolated) {
+        report(t.isolation)
+        return
+      }
+      report(t.loading)
+      const control = new AbortController()
+      const canvas = document.createElement('canvas')
+      canvas.id = 'screen'
+      canvas.tabIndex = 0
+      el('#screen').replaceWith(canvas)
+      const status = (value: string) => {
+        el('[role=status]').textContent = value
+      }
+      status('')
+      const session: Session = {
         files,
         canvas,
         lang,
         storage,
         signal: control.signal,
-        status: (value) => {
-          el('[role=status]').textContent = value
-        },
-      })
-      home.hidden = true
-      game.hidden = false
-      canvas.focus()
-      button('reset').hidden = !running.restart
-      button('reset').onclick = () => running.restart?.()
-      button('exit').onclick = () => {
-        if (document.fullscreenElement) void document.exitFullscreen()
-        control.abort()
-        running.stop()
-        game.hidden = true
-        home.hidden = false
-        play.focus()
-        button('exit').onclick = button('reset').onclick = null
+        status,
+        log,
+        progress,
+        settings: { ...settings.values },
+        resolution: settings.resolution(),
+        exit: () => button('exit').click(),
       }
-      el('#error').textContent = ''
-    } catch (error) {
-      control.abort()
-      console.error(error)
-      el('#error').textContent = t.failed
-    } finally {
-      home.inert = false
-    }
-  }
+      try {
+        log('Starting ' + JSON.stringify(session.resolution))
+        const running = await adapter.start(session)
+        game.dataset.display = String(session.settings.display)
+        game.style.setProperty('--aspect', String(canvas.width / canvas.height))
+        home.hidden = true
+        game.hidden = false
+        monitor(session, running, el('#fps'), () => status(t.storage))
+        canvas.focus()
+        button('reset').hidden = !running.restart
+        button('reset').onclick = () => running.restart?.()
+        button('exit').onclick = async () => {
+          if (game.inert) return
+          game.inert = true
+          if (document.fullscreenElement) void document.exitFullscreen()
+          try {
+            await running.flush?.()
+          } catch {
+            status(t.storage)
+            game.inert = false
+            return
+          }
+          control.abort()
+          try {
+            await running.stop()
+            await refresh()
+            log('Stopped')
+          } catch (error) {
+            log(String(error))
+            report(t.storage)
+          } finally {
+            game.hidden = true
+            game.inert = false
+            home.hidden = false
+            play.focus()
+            button('exit').onclick = button('reset').onclick = null
+          }
+        }
+        report('')
+      } catch (error) {
+        control.abort()
+        log(String(error))
+        report(t.failed)
+      }
+    })
 }

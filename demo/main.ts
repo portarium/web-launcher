@@ -1,3 +1,4 @@
+import { codec } from './saves'
 import { mount, instantiate, language, type EmscriptenGame } from '../src'
 import metadata from './portarium.json'
 import { landscape } from './art'
@@ -14,12 +15,40 @@ if (language === 'ru')
 mount(document.querySelector('#app')!, {
   id: 'signal-run',
   metadata,
+  demo: true,
+  worker: import.meta.env.PROD ? './sw.js' : undefined,
+  saves: codec,
+  options: [
+    {
+      key: 'motion',
+      label: language === 'ru' ? 'Анимация кристаллов' : 'Animate crystals',
+      initial: true,
+    },
+  ],
+
   artwork: landscape,
-  async start({ canvas, files, signal, storage, status, lang }) {
+  async start({
+    canvas,
+    files,
+    signal,
+    storage,
+    status,
+    lang,
+    settings,
+    progress,
+    log,
+    resolution,
+  }) {
     canvas.width = 400
     canvas.height = 236
     const url = new URL('game.mjs', document.baseURI)
-    const game = await instantiate<Game>(url, canvas)
+    progress(0.1)
+    log('Signal Run · ' + resolution.join('x'))
+    const game = await instantiate<Game>(url, canvas, {
+      print: log,
+      printErr: log,
+    })
+    progress(0.8)
     game.FS.writeFile(
       '/selection.json',
       JSON.stringify(
@@ -101,13 +130,23 @@ mount(document.querySelector('#app')!, {
       },
       { signal },
     )
+    if (settings.resolution !== 'fit')
+      canvas.style.maxWidth =
+        'min(100%, ' +
+        Math.min(resolution[0], (resolution[1] * 400) / 236) +
+        'px)'
+    progress(1)
     let frame = 0
     function render(t: number) {
-      game._draw(t)
+      game._draw(settings.motion ? t : 0)
       frame = requestAnimationFrame(render)
     }
     frame = requestAnimationFrame(render)
     return {
+      suspend(hidden) {
+        cancelAnimationFrame(frame)
+        if (!hidden) frame = requestAnimationFrame(render)
+      },
       stop() {
         cancelAnimationFrame(frame)
         game._stop_game()

@@ -1,6 +1,7 @@
 <header>
   <strong><img src="./portarium.svg" alt="" />Portarium</strong>
   <nav>
+    <button id="install" data-t="install" hidden></button>
     <button id="language"></button
     ><a href="https://github.com/portarium/web-launcher">GitHub ↗</a>
   </nav>
@@ -22,7 +23,8 @@
         </svg>
       </div>
       <div class="summary"><b></b><span></span></div>
-      <button id="clear" data-t="clear" hidden></button>
+      <button id="remember" hidden data-t="remember"></button
+      ><button id="clear" data-t="clear" hidden></button>
       <div class="choices">
         <button id="browse" data-t="choose"></button>
         <button id="folder">
@@ -37,6 +39,24 @@
         multiple
         hidden
       />
+    </div>
+    <progress hidden max="1"></progress>
+    <div class="tools">
+      <details id="options">
+        <summary data-t="options"></summary>
+        <div id="fields"></div>
+        <button id="log" data-t="log"></button>
+      </details>
+      <details id="saves">
+        <summary data-t="saves"></summary>
+        <div id="saved"></div>
+        <div class="actions">
+          <button id="import" data-t="import"></button>
+          <button id="export" data-t="export" disabled></button>
+          <button id="erase" data-t="erase" disabled></button>
+          <input type="file" id="backup" multiple hidden />
+        </div>
+      </details>
     </div>
     <div class="bottom">
       <span
@@ -54,7 +74,7 @@
 </section>
 <section id="game" hidden>
   <div class="toolbar">
-    <button id="exit" data-t="back"></button
+    <span id="fps" hidden></span><button id="exit" data-t="back"></button
     ><button id="reset" data-t="restart"></button
     ><button id="full" data-t="full"></button>
   </div>
@@ -62,7 +82,10 @@
   <div role="status"></div>
 </section>
 <footer>
-  <span>Web Launcher &nbsp; / &nbsp; <span id="engine"></span></span
+  <span id="notice"></span>
+  <span
+    >Web Launcher <span id="version"></span> &nbsp; / &nbsp;
+    <span id="engine"></span></span
   ><button id="help" data-t="help"></button>
 </footer>
 <dialog>

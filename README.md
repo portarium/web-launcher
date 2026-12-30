@@ -3,12 +3,12 @@
 [Try Signal Run on GitHub Pages](https://portarium.github.io/web-launcher/)
 
 Select or drop any file or folder and press **Play**. The demo only puts
-paths and sizes into an in-memory manifest for the game. It never reads
-file contents or uploads the selection. The browser stores game progress
+paths and sizes into an in-memory manifest for the game. The game never reads file contents. **Keep on device** explicitly copies
+the files into browser storage. Nothing is uploaded. The browser stores game progress
 in IndexedDB, independently of the files you pick.
 
 Collect all four crystals in as few moves as possible. Use the arrow keys,
-WASD or tap adjacent tiles. Exit and select any file to resume after a reload.
+WASD or tap adjacent tiles. Select any file to resume after a reload, or keep an installation locally.
 Restart clears the current run. Use the language button to switch between
 English and Russian.
 
@@ -45,6 +45,47 @@ owns its metadata, cover art, file validation, runtime and input handling.
 Use a unique adapter ID for saves. The launcher passes the selected File
 objects, paths, canvas, storage, language and abort signal to the adapter.
 Release engine resources in stop and bind input handlers to the signal.
+
+## Shared features
+
+- **Settings** stores resolution, fit, stretch, original size, FPS, diagnostic
+  logging and adapter-defined options per game. The FPS counter measures
+  browser animation frames. Signal Run keeps its native 400 × 236 pixel grid
+  and uses the resolution as a display bound.
+- **Keep on device** streams files into OPFS with an IndexedDB fallback.
+  The manifest is committed after the copy completes. Forgetting a local
+  installation preserves the game’s settings and saves.
+- **Saved games** accepts raw files and ZIP backups. Signal Run validates
+  its own versioned JSON before replacing progress. Imports are limited to
+  64 MiB of save data. Export backups before clearing browser storage.
+- The Pages build caches the application and WASM for offline use. The
+  install button appears when the browser offers installation. Updates wait
+  for tabs using the previous version to close.
+- **Download log** exports the current session log. Debug logging also
+  prints messages to the developer console.
+
+## Profiles for the six ports
+
+Use `...portProfile('fallout1-web', language)` in an adapter object to get
+the installation rules, options and save codec. Pass the port metadata,
+artwork and engine-specific `start(session)` separately. Profiles are
+tested against synthetic fixtures. Existing ports still run independently.
+
+| Profile | Installation and controls | Save exchange |
+| --- | --- | --- |
+| 1oom | ZIP or LBX, map zoom, skip intro | BIN with 1oomSAVE signature |
+| Fallout 1 and 2 | DAT, data and sound, double pixels | SLOT01–10 with save.dat |
+| Arcanum | Modules, capture, cheats, FPS | GSI, TFAF, TFAI and optional BMP |
+| Heroes III | LOD, maps, music, isolation | Engine-managed persistence |
+| Space Rangers | PKG, CFG, mods, language, renderer | SAV |
+
+Each profile passes options to the adapter. The engine integration maps
+settings to arguments, configuration files or environment variables. Use
+`stageFiles` for MEMFS and `mountPersistent` for IDBFS. The latter returns
+a serialized flush function for visibility changes and exit. For native
+save exchange, restore the path-to-bytes map from `session.storage.load()`
+and write the updated map with `session.storage.save()`. The launcher
+does not automatically migrate older per-port databases.
 
 The demo uses [SDL2 and C++](demo/game/main.cpp) compiled to a modular
 Emscripten runtime. Only the demo accepts arbitrary files. Real ports

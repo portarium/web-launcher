@@ -7,7 +7,7 @@ test('launch, save, resume, restart and exit', async ({ page }) => {
   const launch = async () => {
     await expect(page.locator('#play')).toBeDisabled()
     await page
-      .locator('input')
+      .locator('#drop input')
       .first()
       .setInputFiles({
         name: 'anything.xyz',
@@ -41,11 +41,12 @@ test('launch, save, resume, restart and exit', async ({ page }) => {
 test('mobile layout and a full run with a folder', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('./')
-  if (!process.env.CI) await page.screenshot({ path: 'test-results/mobile.png' })
+  if (!process.env.CI)
+    await page.screenshot({ path: 'test-results/mobile.png' })
   expect(
     await page.evaluate(() => document.body.scrollWidth),
   ).toBeLessThanOrEqual(375)
-  await page.locator('input').last().setInputFiles('public/licenses')
+  await page.locator('#drop input').last().setInputFiles('public/licenses')
   await expect(page.locator('.summary b')).toContainText('2')
   await page.click('#play')
   await expect(page.locator('#screen')).toBeVisible()

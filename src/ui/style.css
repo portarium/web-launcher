@@ -261,7 +261,7 @@ dialog button {
 }
 #screen {
   display: block;
-  width: min(100%, calc((100dvh - 245px) * 1.69));
+  width: min(100%, calc((100dvh - 245px) * var(--aspect, 1.69)));
   height: auto;
   image-rendering: pixelated;
   outline: none;

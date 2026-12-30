@@ -12,12 +12,13 @@
   },
   "dependencies": {
     "@fontsource/jersey-10": "^6.0.1",
-    "@fontsource/space-grotesk": "^6.0.2"
+    "@fontsource/space-grotesk": "^6.0.2",
+    "fflate": "^0.8.4"
   },
   "scripts": {
     "dev": "make && vite",
-    "build": "make && tsc --noEmit && vite build && vite build --config vite.lib.ts",
-    "test": "vitest run tests/unit.test.ts",
+    "build": "make && tsc --noEmit && vite build && node demo/offline.mjs && vite build --config vite.lib.ts",
+    "test": "vitest run tests/unit.test.ts tests/ports.test.ts",
     "e2e": "playwright test",
     "preview": "vite preview"
   }
