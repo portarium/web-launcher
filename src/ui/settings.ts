@@ -23,7 +23,7 @@ export function preferences(
         fit: t.fit,
         ...Object.fromEntries(
           [
-            '320x240',
+            ...(id.startsWith('fallout') ? [] : ['320x240']),
             '640x480',
             '960x720',
             '800x600',

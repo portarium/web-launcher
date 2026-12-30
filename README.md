@@ -93,3 +93,17 @@ should validate their game data before starting.
 
 The [Portarium mark](https://github.com/portarium/.github/tree/main/assets)
 and bundled fonts are served locally.
+
+## Packaging an Emscripten port
+
+From the port checkout, run `node $LAUNCHER_DIR/tools/build-port.mjs out/build/web out/dist/web`
+after installing the launcher's dependencies with `npm ci`. The input directory
+must contain a modular ES build named `engine.mjs` and `engine.wasm`. The
+output directory is replaced. The tool checks `web/adapter.ts`, bundles
+`web/index.html` with the shared source, and produces a standalone offline
+site. `PORT_BUILD` contains the engine URL, version and repository URL.
+
+An adapter can supply a canvas before initialization, enable automatic
+local installation with `rememberOnImport`, and override the storage methods
+to keep using native IDBFS saves. Each installation remains scoped to the
+current browser origin.

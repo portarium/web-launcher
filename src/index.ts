@@ -56,7 +56,8 @@ export function mount(root: HTMLElement, adapter: Adapter) {
     location.reload()
   }
   button('help').onclick = () => el<HTMLDialogElement>('dialog').showModal()
-  const storage = saves(adapter.id)
+  const fallback = saves(adapter.id)
+  const storage = adapter.storage?.(fallback, () => files) ?? fallback
   const play = button('play'),
     drop = el('#drop'),
     game = el('#game'),
@@ -133,6 +134,18 @@ export function mount(root: HTMLElement, adapter: Adapter) {
         if (!next.length) throw Error()
         adapter.validate?.(next)
         update(next)
+        if (adapter.rememberOnImport) {
+          try {
+            report(t.copying)
+            await storage.remember(next, progress)
+            kept = true
+            update(await storage.restore())
+            report('')
+          } catch {
+            report(t.storage)
+          }
+        }
+        await refresh()
         if (bundled?.length && adapter.saves && confirm(t.bundled)) {
           try {
             const previous = await storage.load()
@@ -155,7 +168,6 @@ export function mount(root: HTMLElement, adapter: Adapter) {
   }
   update([])
   void busy(async () => {
-    await refresh()
     try {
       const saved = await storage.restore()
       kept = saved.length > 0
@@ -166,6 +178,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
       update([])
       throw error
     }
+    await refresh()
   })
   button('remember').onclick = () => {
     if (confirm(t.keep))
@@ -216,7 +229,7 @@ export function mount(root: HTMLElement, adapter: Adapter) {
       }
       report(t.loading)
       const control = new AbortController()
-      const canvas = document.createElement('canvas')
+      const canvas = adapter.canvas ?? document.createElement('canvas')
       canvas.id = 'screen'
       canvas.tabIndex = 0
       el('#screen').replaceWith(canvas)

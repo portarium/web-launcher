@@ -25,7 +25,16 @@ export async function mountPersistent(
 }
 
 export async function stageFiles(
-  fs: Pick<FS, 'mkdirTree' | 'writeFile'>,
+  fs: Pick<FS, 'mkdirTree' | 'writeFile'> & {
+    createDataFile?: (
+      parent: string,
+      name: string,
+      bytes: Uint8Array,
+      read: boolean,
+      write: boolean,
+      canOwn: boolean,
+    ) => void
+  },
   directory: string,
   files: Selection,
   progress: (fraction: number) => void,
@@ -40,8 +49,20 @@ export async function stageFiles(
     )
       throw Error('Invalid game path')
     const full = directory.replace(/\/$/, '') + '/' + path
-    fs.mkdirTree(full.slice(0, full.lastIndexOf('/')) || '/')
-    fs.writeFile(full, new Uint8Array(await file.arrayBuffer()))
+    const parent = full.slice(0, full.lastIndexOf('/')) || '/'
+    fs.mkdirTree(parent)
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    // Transfer ownership of large DAT files to MEMFS without another copy.
+    if (fs.createDataFile)
+      fs.createDataFile(
+        parent,
+        full.slice(full.lastIndexOf('/') + 1),
+        bytes,
+        true,
+        true,
+        true,
+      )
+    else fs.writeFile(full, bytes)
     written += file.size
     progress(total ? written / total : 1)
   }

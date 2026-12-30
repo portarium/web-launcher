@@ -1,13 +1,14 @@
 // One cache per site and revision. Let active tabs finish before upgrading.
-const prefix = 'portarium:' + self.registration.scope + ':'
-const current = prefix + '__BUILD__'
+const PREFIX = 'portarium:' + self.registration.scope + ':'
+// Shared Pages preparation appends the HTML hash to this declaration.
+const CACHE = PREFIX + __CACHE_KEY__
 const assets = __ASSETS__.map(
   (path) => new URL(path, self.registration.scope).href,
 )
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
-      .open(current)
+      .open(CACHE)
       .then((cache) =>
         cache.addAll(
           assets.map((url) => new Request(url, { cache: 'reload' })),
@@ -19,7 +20,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       for (const key of await caches.keys())
-        if (key.startsWith(prefix) && key !== current) await caches.delete(key)
+        if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key)
       await self.clients.claim()
     })(),
   )
@@ -33,7 +34,7 @@ self.addEventListener('fetch', (event) => {
   if (!assets.includes(url.href)) return
   event.respondWith(
     (async () => {
-      const cache = await caches.open(current)
+      const cache = await caches.open(CACHE)
       const response = (await cache.match(url.href)) || (await fetch(request))
       const headers = new Headers(response.headers)
       headers.set('Cross-Origin-Opener-Policy', 'same-origin')

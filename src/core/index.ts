@@ -41,6 +41,12 @@ export type Adapter = {
     source?: string
   }
   artwork: (canvas: HTMLCanvasElement) => void
+  canvas?: HTMLCanvasElement
+  storage?: (
+    fallback: Session['storage'],
+    selection: () => Selection,
+  ) => Session['storage']
+  rememberOnImport?: boolean
   options?: Option[]
   prepare?: (
     files: Selection,

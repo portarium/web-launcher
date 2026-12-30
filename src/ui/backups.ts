@@ -28,7 +28,8 @@ export function backups(
   }
   const input = root.querySelector<HTMLInputElement>('#backup')!
   async function refresh() {
-    const [value, date] = await Promise.all([storage.load(), storage.date()])
+    const value = await storage.load()
+    const date = await storage.date()
     const empty = value === undefined
     get('saved').textContent = empty
       ? t.empty
